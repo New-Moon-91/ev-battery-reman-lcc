@@ -17,7 +17,7 @@ GAMMAS = (1.0, 3.0, 10.0)                # relative risk aversion: usually 1-3 (
 DH = (0.01, 0.05)
 DAYS = (10.7, 23.4)                      # mean EV repair days (Korea Insurance Development Institute, 2023); Tesla Korea battery repairs (2025)
 RENT = (7.0, 11.0)                       # daily rental (Financial Supervisory Service, 2022)
-DEALER = (30.0, 114.0)                   # dealer charges on a used-vehicle purchase (about 0.3 million on average; 1.14 million in the MOLIT case of August 2026)
+DEALER = 114.0                           # dealer charges on a used-vehicle purchase in the case reported by MOLIT (2026b)
 
 def u(w, g): return math.log(w) if g == 1.0 else w ** (1 - g) / (1 - g)
 def uinv(v, g): return math.exp(v) if g == 1.0 else ((1 - g) * v) ** (1 / (1 - g))
@@ -40,13 +40,13 @@ for t, d in lcc.TYPES.items():
             for x in DH:
                 prem[f"{wl}|g{g:g}|dh{x:g}"] = ann * (rp(H0 + x, L, W, g) - rp(H0, L, W, g))
     R["models"][lcc.SHORT[t]] = dict(window=window, loss=L, T=T, fair=fair, premium=prem,
-                                     downtime=[DAYS[0] * RENT[0], DAYS[1] * RENT[1]], dealer=list(DEALER))
+                                     downtime=[DAYS[0] * RENT[0], DAYS[1] * RENT[1]], dealer=DEALER)
 json.dump(R, open(os.path.join(HERE, "rev1_risk.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 f = lambda x, d=0: f"{x:,.{d}f}"
 L_ = ["# Risk aversion and costs outside the model (output of rev1_risk.py; units of KRW 10,000)", "",
       "## Against the window", "", "| Model | Window | Substitute vehicle during the repair | Dealer charges on a used-vehicle purchase (SCRAP) | Fair value of a warranty (1 point) | Risk premium: γ=3, +1 point, wealth = income | γ=10, +5 points, wealth = income |", "|---|---|---|---|---|---|---|"]
 for n, m in R["models"].items():
-    L_.append(f"| {n} | {f(m['window'])} | {f(m['downtime'][0])}–{f(m['downtime'][1])} | {f(m['dealer'][0])}–{f(m['dealer'][1])} | {f(m['fair']['0.01'])} | "
+    L_.append(f"| {n} | {f(m['window'])} | {f(m['downtime'][0])}–{f(m['downtime'][1])} | {f(m['dealer'])} | {f(m['fair']['0.01'])} | "
               f"{f(m['premium']['income|g3|dh0.01'], 1)} | {f(m['premium']['income|g10|dh0.05'], 1)} |")
 L_ += ["", "## Risk premium (present value over the remaining life, beyond the expected loss)", "", "| Model | Wealth | γ | +1 point | +5 points |", "|---|---|---|---|---|"]
 for n, m in R["models"].items():

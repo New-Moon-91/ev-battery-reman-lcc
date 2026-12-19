@@ -7,7 +7,7 @@ for an out-of-warranty electric vehicle whose traction battery has failed. Amoun
 
 | Path | Purpose | Reproduces |
 |---|---|---|
-| `분석/lcc.py` | Parameters of Table 1 and the model functions (Equations 1–9); imported by every script below | all tables |
+| `분석/lcc.py` | Parameters of Table 1 and the model functions (Equations 1–9); imported by the scripts in `rev1/` | all tables |
 | `분석/regress.py` → `분석/out/regression.json`, `regression.md` | Auction-price regressions | Supplementary Table S1 |
 | `분석/rev1/rev1_tables.py` → `rev1_tables.json`, `rev1_tables.md` | Module repair (Equation 10) and sale of the failed vehicle (Equation 11); Tables 2–5, lithium sweep, Monte Carlo | Tables 2–5 (the three base rows of Table 2) |
 | `분석/rev1/rev1_risk.py` → `rev1_risk.json`, `rev1_risk.md` | Warranty fair value, risk premium, downtime | Section 5, Supplementary Table S4b |
@@ -24,8 +24,9 @@ The lithium price is the monthly average for lithium carbonate 99.5% min, delive
 Korea Mine Rehabilitation and Mineral Resources Corporation on KOMIS (https://www.komis.or.kr, mineral prices, minor metals,
 lithium, monthly averages for 2022–2025). It is not redistributed here either. Save it as `데이터/lithium_komis_monthly.csv`
 with the columns `month` (YYYY-MM) and `lithium_carbonate_usd_per_kg`. `regress.py` and the Monte Carlo part of
-`rev1_tables.py` match it to the month of each award and therefore need both sources; their outputs are included, and all
-other tables and figures can be reproduced from this repository alone.
+`rev1_tables.py` match it to the month of the notice of each award and therefore need both sources; their outputs are included.
+Without the data files `rev1_tables.py` recomputes Tables 2–4 and keeps the stored Monte Carlo results, and the other scripts
+run unchanged.
 All other inputs are in `lcc.py` with their sources.
 
 ## Run

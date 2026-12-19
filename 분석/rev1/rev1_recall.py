@@ -16,7 +16,7 @@ for t, d in lcc.TYPES.items():
     rep = lcc.C_rep(p, base=True)
     reman = lcc.costs(p)["REMAN"]
     sell_diff = p["theta"] * p["P_car"] + p["c_tr"]          # Equation (11) with m = 0
-    for age in (8.0, 5.5, 5.0):
+    for age in (8.0, 5.0):
         s_own = 1.0 - p["delta"] * age
         r = [lcc.route(p, m + p["L"], s_own, p["h_used"], rep)[0] for m in d["P_mod"]]
         out[f"pack_age_{age:g}"] = dict(s_own=s_own, T_b=lcc.T_b(p, s_own), T_v=p["T_v"], repair=r, reman=reman,

@@ -8,6 +8,7 @@ Run: python3 -B rev1/rev1_tables.py  -> rev1/rev1_tables.json, rev1/rev1_tables.
 Amounts are in units of KRW 10,000 inside the code and in the JSON; the .md file is in KRW million.
 """
 import csv, importlib.util, json, math, os, sys
+from decimal import Decimal, ROUND_HALF_EVEN
 import numpy as np
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -81,10 +82,16 @@ def lithium():
     for fn in ("auction_reuse_0819.csv", "auction_recycle_0819.csv"):
         v += [K[r["공고시작일시"][:7]] for r in csv.DictReader(open(os.path.join(D, fn), encoding="utf-8-sig"))]
     return np.array(v)
-LI = lithium(); N = 10000
-R["mc"] = {"N": N, "li_n": int(len(LI)), "li_median": float(np.median(LI)), "li_range": [float(LI.min()), float(LI.max())], "models": {}}
+N = 10000
+try:
+    LI = lithium()
+except FileNotFoundError:
+    # without the auction and lithium files (not redistributed) the stored Monte Carlo results are carried over
+    LI = None; R["mc"] = json.load(open(os.path.join(HERE, "rev1_tables.json"), encoding="utf-8"))["mc"]
+    print("data files not found: Tables 2-4 recomputed, Monte Carlo block (Table 5) kept from the stored rev1_tables.json")
+if LI is not None: R["mc"] = {"N": N, "li_n": int(len(LI)), "li_median": float(np.median(LI)), "li_range": [float(LI.min()), float(LI.max())], "models": {}}
 rng = np.random.default_rng(20261217)
-for t in T:
+for t in (T if LI is not None else ()):
     out = {}
     for tag, vb_hi in (("base", 300.0), ("wide", 800.0)):
         Hs = np.empty(N); W26 = np.empty(N); W100 = np.empty(N)
@@ -110,7 +117,9 @@ for t in T:
 json.dump(R, open(os.path.join(HERE, "rev1_tables.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 # ---- output (KRW million) --------------------------------------------------------
-m2 = lambda x: f"{x / 100:,.2f}"
+def m2(x):
+    """KRW million to two decimals. Numerical noise of the root finding is removed first; exact halves are rounded to the even digit."""
+    return f"{Decimal(repr(round(x, 3))).scaleb(-2).quantize(Decimal('0.01'), rounding=ROUND_HALF_EVEN):,}"
 rt = lambda x: f"{x:.2f}"
 L = ["# Revised tables (rev1_tables.py; KRW million)", "",
      f"k_floor = {K_FLOOR / 100:.4f} million/kWh; h_new = {H_NEW}, h_used = {H_USED}", "",
@@ -133,7 +142,7 @@ for t, m in R["models"].items():
     L.append(f"| {EN[t]} | {m2(m['P_floor'])} | {m2(m['be']['26.0'])} | {m2(m['be']['400.0'])} | {m2(m['be_at_cap'])} | {m2(m['P_car'])} | {m['be']['26.0'] / m['P_car']:.0%} |")
 L += ["", "## Table 3c: SELL and body value 8", "", "| Model | REMAN outlay | dealer max bid | owner indifference price | difference | ceiling at body 8 | window at body 8 |", "|---|---|---|---|---|---|---|"]
 for t, m in R["models"].items():
-    L.append(f"| {EN[t]} | {m2(m['reman_upfront'])} | {m2(m['sell']['dealer_bid'])} | {m2(m['sell']['owner_indiff'])} | {m2(m['sell']['diff'])} | {m2(m['body800']['cap'])} | {m2(m['body800']['window'])} |")
+    L.append(f"| {EN[t]} | {m2(m['reman_upfront'])} | {m2(m['sell']['dealer_bid'])} | {m2(m['sell']['owner_indiff'])} | {float(m2(m['sell']['owner_indiff'])) - float(m2(m['sell']['dealer_bid'])):.2f} | {m2(m['body800']['cap'])} | {m2(m['body800']['window'])} |")
 L += ["", "## Table 4: sensitivity of H", "", "| Scenario | " + " | ".join(EN[t] for t in T) + " |", "|---|---|---|---|"]
 rows = [("base", "H"), ("P_used x0.5", "pu05"), ("x1.3", "pu13"), ("x3.5", "pu35"), ("car -15%", "car_m"), ("car +15%", "car_p"), ("body 0.5", "body50"), ("body 3", "body300"), ("body 8", "body800"),
         ("L,tau -30%", "lt_m"), ("+30%", "lt_p"), ("s_car typical", "s_typ"), ("L_v 12", "Lv12"), ("L_v 18", "Lv18"), ("delta 1.5", "d15"), ("delta 3.0", "d30"), ("EoL 0.80", "eol80"), ("r 0", "r0"), ("r 7", "r7")]
@@ -141,7 +150,7 @@ for lab, k in rows:
     L.append(f"| {lab} | " + " | ".join(m2(R['models'][t]['H'] if k == 'H' else R['models'][t]['sens'][k]) for t in T) + " |")
 L += ["", "Lithium sweep (USD/kg → H): " + "; ".join(f"{EN[t]} " + ", ".join(f"{li}:{m2(v)}" for li, v in R['models'][t]['li'].items()) for t in T),
       "", "Hazard 2% instead of 0.3% (NEW / REMAN / SCRAP): " + "; ".join(f"{EN[t]} {m2(m['h_high']['NEW'])} / {m2(m['h_high']['REMAN'])} / {m2(m['h_high']['SCRAP'])}" for t, m in R["models"].items()),
-      "", f"## Table 5: Monte Carlo (N={N}, lithium resampled from {len(LI)} auction-date prices, median {np.median(LI):.1f}, range {LI.min():.1f}–{LI.max():.1f} USD/kg)", "",
+      "", f"## Table 5: Monte Carlo (N={N}, lithium resampled from {R['mc']['li_n']} auction-date prices, median {R['mc']['li_median']:.1f}, range {R['mc']['li_range'][0]:.1f}–{R['mc']['li_range'][1]:.1f} USD/kg)", "",
       "| Model | median H (5–95) | P(H>4) | P(REMAN<SCRAP; floor, F 0.26) | P(floor, F 1) | body 0.5–8: median H | P(floor, F 0.26) |", "|---|---|---|---|---|---|---|"]
 for t, o in R["mc"]["models"].items():
     b, w = o["base"], o["wide"]

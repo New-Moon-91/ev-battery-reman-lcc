@@ -87,8 +87,6 @@ def params(tname, **over):
 
 def pack_value(p, s):
     """Market value of a pack with SOH s (Equation 1): auction price x (s/s0)^eta_s, with the recycling value as floor."""
-    if s <= p["s_eol"]:
-        return p["V_S"]
     return max(p["V_S"], p["P_used"] * (s / p["s0"]) ** p["eta_s"])
 
 
