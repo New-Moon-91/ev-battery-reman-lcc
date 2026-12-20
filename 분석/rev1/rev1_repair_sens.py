@@ -9,7 +9,7 @@ lcc = importlib.util.module_from_spec(spec); spec.loader.exec_module(lcc)
 out = {}
 for t, d in lcc.TYPES.items():
     mod = d["P_mod"]; P = lcc.floor_price(t)
-    for tag, ov in (("base", {}), ("delta1.5", dict(delta=0.015)), ("delta2.0", dict(delta=0.020)), ("delta3.0", dict(delta=0.030)), ("eol0.75", dict(s_eol=0.75)), ("eol0.80", dict(s_eol=0.80))):
+    for tag, ov in (("base", {}), ("delta1.5", dict(delta=0.015)), ("delta2.0", dict(delta=0.020)), ("delta3.0", dict(delta=0.030)), ("eol0.65", dict(s_eol=0.65)), ("eol0.75", dict(s_eol=0.75)), ("eol0.80", dict(s_eol=0.80))):
         p = lcc.params(t, P_reman=P, P_rep=P, **ov)
         rep = lcc.C_rep(p, base=True); reman = lcc.costs(p)["REMAN"]
         s_own = max(p["s_eol"] + 0.05, 1.0 - p["delta"] * p["age"])

@@ -54,6 +54,8 @@ for t, d in T.items():
              body800=dict(cap=lcc.price_cap(t, F=26.0, V_body=800.0, P_rep=P, h_new=H_NEW, h_used=H_USED)),
              cost_new_ratio=c["NEW"] / d["P_car"], reman_ratio=c["REMAN"] / d["P_car"], scrap_ratio=c["SCRAP"] / d["P_car"])
     m["body800"]["window"] = m["body800"]["cap"] - P
+    e15 = lcc.costs(lcc.params(t, **base(t, eta_s=1.5)))      # SOH elasticity at the lower end of the fixed-effects estimates (Supplementary S1)
+    m["eta15"] = dict(NEW=e15["NEW"], REMAN=e15["REMAN"], SCRAP=e15["SCRAP"], H=lcc.headroom(t, P_rep=P, h_new=H_NEW, h_used=H_USED, eta_s=1.5)[0])
     m["h_high"] = {k: lcc.costs(lcc.params(t, **base(t, h_used=H_HIGH)))[k] for k in ("NEW", "REMAN", "SCRAP")}
     if t in AUC23:
         a = AUC23[t]; m["auction2023"] = dict(P_used=a, P_floor=a + K_FLOOR * d["kappa"], window=caps[26.0] - a - K_FLOOR * d["kappa"])
