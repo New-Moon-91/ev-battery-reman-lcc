@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """The 2021 Kona recall (replacement of the battery system) and the comparison with module repair.
 A Kona whose pack was replaced in the recall carries a pack younger than the vehicle (replaced in 2021, about five years old in 2026).
-The two recall rows of Table 2 are pack_age_5 (vehicle scrapped at 15 years) and pack_age_5_Lv18 (kept to 18 years).
+The two rows of panel (b) of Table 2 are pack_age_5 (vehicle scrapped at 15 years) and pack_age_5_Lv18 (kept to 18 years).
 Run: python3 -B rev1/rev1_recall.py -> rev1_recall.json (units of KRW 10,000)"""
 import importlib.util, json, os, sys
 sys.dont_write_bytecode = True

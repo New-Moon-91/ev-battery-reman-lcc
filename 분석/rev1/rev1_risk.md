@@ -4,9 +4,9 @@
 
 | Model | Window | Substitute vehicle during the repair | Dealer charges on a used-vehicle purchase (SCRAP) | Fair value of a warranty (1 point) | Risk premium: γ=3, +1 point, wealth = income | γ=10, +5 points, wealth = income |
 |---|---|---|---|---|---|---|
-| 아이오닉 28 | 849 | 75–257 | 114 | 13 | 0.6 | 10.8 |
-| 코나 64 | 920 | 75–257 | 114 | 40 | 5.6 | 107.0 |
-| 니로 64 | 1,050 | 75–257 | 114 | 39 | 5.4 | 102.4 |
+| 아이오닉 28 | 901 | 75–257 | 114 | 13 | 0.6 | 10.8 |
+| 코나 64 | 971 | 75–257 | 114 | 40 | 5.6 | 107.0 |
+| 니로 64 | 1,101 | 75–257 | 114 | 39 | 5.4 | 102.4 |
 
 ## Risk premium (present value over the remaining life, beyond the expected loss)
 

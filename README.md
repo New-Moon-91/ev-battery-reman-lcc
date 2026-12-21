@@ -7,11 +7,11 @@ for an out-of-warranty electric vehicle whose traction battery has failed. Amoun
 
 | Path | Purpose | Reproduces |
 |---|---|---|
-| `분석/lcc.py` | Parameters of Table 1 and the model functions (Equations 1–9); imported by the scripts in `rev1/` | all tables |
+| `분석/lcc.py` | Parameters of Table 1 and the model functions (Equations 1–9); `surrender` is the return obligation of vehicles registered before 2021 (rho = 0 in the manuscript); imported by the scripts in `rev1/` | all tables |
 | `분석/regress.py` → `분석/out/regression.json`, `regression.md` | Auction-price regressions | Supplementary Table S1 |
-| `분석/rev1/rev1_tables.py` → `rev1_tables.json`, `rev1_tables.md` | Module repair (Equation 10) and sale of the failed vehicle (Equation 11); Tables 2–5, lithium sweep, Monte Carlo | Tables 2–5 (the three base rows of Table 2) |
+| `분석/rev1/rev1_tables.py` → `rev1_tables.json`, `rev1_tables.md` | Module repair (Equation 10) and sale of the failed vehicle (Equation 11); Tables 2–5, lithium sweep, Monte Carlo | Tables 2–5 (panel (a) of Table 2) |
 | `분석/rev1/rev1_risk.py` → `rev1_risk.json`, `rev1_risk.md` | Warranty fair value, risk premium, downtime | Section 5, Supplementary Table S4b |
-| `분석/rev1/rev1_recall.py` → `rev1_recall.json` | Module repair, sale, and equal-cost pack price for a Kona with a recall-replaced pack, at scrappage ages of 15 and 18 years | The two recall rows of Table 2; Sections 4.1–4.3 |
+| `분석/rev1/rev1_recall.py` → `rev1_recall.json` | Module repair, sale, and equal-cost pack price for a Kona with a recall-replaced pack, at scrappage ages of 15 and 18 years | Panel (b) of Table 2; Sections 4.1–4.3 |
 | `분석/rev1/rev1_repair_sens.py` → `rev1_repair_sens.json` | Module repair against a remanufactured pack by fade rate and end-of-life threshold | Section 4.1, Supplementary Table S6 |
 | `분석/rev1/rev1_figs.py` | Figures 1–3 | Figures 1–3 |
 

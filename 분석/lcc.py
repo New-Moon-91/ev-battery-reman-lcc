@@ -41,6 +41,8 @@ COMMON = dict(
     s_car=None,      # SOH of the pack in the replacement vehicle (None -> that of the remanufactured pack, s0; "typical" -> 1 - delta * age)
     P_rep=None,      # pack price of a future replacement (None -> the model's cost-floor price at the base auction price)
     F_rep=26.0,      # fees of a future replacement
+    surrender=True,  # rho = 0: the vehicle was registered before 2021, so its battery is surrendered when the vehicle is deregistered
+                     # (no proceeds from the pack at scrappage, today or at the end of the horizon); False for vehicles registered from 2021
 )
 
 # Model-specific parameters (Table 1(a)): capacity kWh, new-pack price, 2025 median auction price and its SOH,
@@ -105,7 +107,8 @@ def C_rep(p, base=False):
 
 def route(p, upfront, s_start, h, rep_cost):
     """Net present cost over the remaining vehicle life T_v of an option that starts with a pack of SOH s_start
-    (Equations 2-5: further replacements at the threshold, expected failure cost, residual value at the end)."""
+    (Equations 2-5: further replacements at the threshold, expected failure cost, and, where the pack is not
+    surrendered at deregistration, its residual value at the end)."""
     T_v, beta = p["T_v"], p["beta"]
     cost = upfront
     t, s, n = 0.0, s_start, 0
@@ -120,7 +123,8 @@ def route(p, upfront, s_start, h, rep_cost):
             raise RuntimeError("more than six end-of-life replacements")
     for k in range(1, int(math.ceil(T_v)) + 1):
         cost += beta ** k * h * rep_cost
-    cost -= beta ** T_v * pack_value(p, s_end)
+    if not p["surrender"]:
+        cost -= beta ** T_v * pack_value(p, s_end)   # residual value only where the pack is not surrendered (rho = 1)
     return cost, n
 
 
@@ -129,7 +133,7 @@ def costs(p):
     rep = C_rep(p, base=True)
     C_new, _ = route(p, p["P_new"] + p["L"] + p["f_pe"] - p["V_S"], 1.0, p["h_new"], rep)
     C_rem, n_rem = route(p, C_rep(p), p["s0"], p["h_used"] + p["dh"], rep)
-    C_scr, n_scr = route(p, p["P_car"] * (1 + p["theta"]) + p["c_tr"] - p["V_body"] - p["V_S"],
+    C_scr, n_scr = route(p, p["P_car"] * (1 + p["theta"]) + p["c_tr"] - p["V_body"] - (0.0 if p["surrender"] else p["V_S"]),
                          p["s_car"], p["h_used"], rep)
     return dict(NEW=C_new, REMAN=C_rem, SCRAP=C_scr, n_rem=n_rem, n_scr=n_scr)
 

@@ -54,8 +54,14 @@ for t, d in T.items():
              body800=dict(cap=lcc.price_cap(t, F=26.0, V_body=800.0, P_rep=P, h_new=H_NEW, h_used=H_USED)),
              cost_new_ratio=c["NEW"] / d["P_car"], reman_ratio=c["REMAN"] / d["P_car"], scrap_ratio=c["SCRAP"] / d["P_car"])
     m["body800"]["window"] = m["body800"]["cap"] - P
-    e15 = lcc.costs(lcc.params(t, **base(t, eta_s=1.5)))      # SOH elasticity at the lower end of the fixed-effects estimates (Supplementary S1)
-    m["eta15"] = dict(NEW=e15["NEW"], REMAN=e15["REMAN"], SCRAP=e15["SCRAP"], H=lcc.headroom(t, P_rep=P, h_new=H_NEW, h_used=H_USED, eta_s=1.5)[0])
+    # vehicle registered from 2021 (rho = 1): no return obligation, so the pack is sold at scrappage and its residual value counts
+    nr = lcc.costs(lcc.params(t, **base(t, surrender=False)))
+    m["no_return"] = dict(NEW=nr["NEW"], REMAN=nr["REMAN"], SCRAP=nr["SCRAP"], H=lcc.headroom(t, P_rep=P, h_new=H_NEW, h_used=H_USED, surrender=False)[0],
+                          cap=lcc.price_cap(t, F=26.0, P_rep=P, h_new=H_NEW, h_used=H_USED, surrender=False))
+    # SOH elasticity at the lower end of the fixed-effects estimates (Supplementary S1); it enters only the residual value, hence only rho = 1
+    e15 = lcc.costs(lcc.params(t, **base(t, eta_s=1.5, surrender=False)))
+    m["eta15"] = dict(NEW=e15["NEW"], REMAN=e15["REMAN"], SCRAP=e15["SCRAP"], H=lcc.headroom(t, P_rep=P, h_new=H_NEW, h_used=H_USED, eta_s=1.5, surrender=False)[0],
+                      d_REMAN=e15["REMAN"] - nr["REMAN"], d_SCRAP=e15["SCRAP"] - nr["SCRAP"], d_NEW=e15["NEW"] - nr["NEW"])
     m["h_high"] = {k: lcc.costs(lcc.params(t, **base(t, h_used=H_HIGH)))[k] for k in ("NEW", "REMAN", "SCRAP")}
     if t in AUC23:
         a = AUC23[t]; m["auction2023"] = dict(P_used=a, P_floor=a + K_FLOOR * d["kappa"], window=caps[26.0] - a - K_FLOOR * d["kappa"])
@@ -71,8 +77,11 @@ for t, d in T.items():
                for li in (8, 14, 25, 40, 60, 80)}
     R["models"][t] = m
 
-inter = (C["labour_h"] * C["wage"] + C["transport"] + 26.0 + C["V_body"] - C["c_tr"]) / (1 + C["theta"])
-R["be_line"] = dict(intercept=inter, slope=1 / (1 + C["theta"]))
+# Equation (9): P*_car = (P_reman + L + tau + F + V_body - c_tr - (1 - rho) V_S) / (1 + theta); the intercept differs between models only through V_S
+inter0 = (C["labour_h"] * C["wage"] + C["transport"] + 26.0 + C["V_body"] - C["c_tr"]) / (1 + C["theta"])
+by_model = {S[t]: inter0 - (T[t]["V_S"] if C["surrender"] else 0.0) / (1 + C["theta"]) for t in T}
+inter = by_model[S["코나 EV (64 kWh)"]]          # the 64 kWh models; the Ioniq differs by the KRW 0.01 million difference in V_S
+R["be_line"] = dict(intercept=inter, slope=1 / (1 + C["theta"]), intercept_by_model=by_model, intercept_no_return=inter0)
 
 # ---- Monte Carlo analysis (common lithium factor) ------------------------------------------------
 def lithium():
