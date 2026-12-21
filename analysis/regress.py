@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Auction-price regressions for Supplementary Material S1.
 
-Data: KECO end-of-life battery auctions, Jan 2022 – Oct 2025 (데이터/auction_reuse_0819.csv,
-데이터/auction_recycle_0819.csv). Lithium price: monthly average of lithium carbonate 99.5% min delivered China
-(USD/kg) published by KOMIR on KOMIS, matched to the month of the notice (데이터/lithium_komis_monthly.csv; obtain it
+Data: KECO end-of-life battery auctions, Jan 2022 – Oct 2025 (data/auction_reuse_0819.csv,
+data/auction_recycle_0819.csv). Lithium price: monthly average of lithium carbonate 99.5% min delivered China
+(USD/kg) published by KOMIR on KOMIS, matched to the month of the notice (data/lithium_komis_monthly.csv; obtain it
 from https://www.komis.or.kr, it is not redistributed). Reuse channel: one pack per award (묶음개수 = 1). Recycling channel:
 awards cover 1–N packs (수량); the per-pack price is 낙찰금액/수량.
 
@@ -16,7 +16,9 @@ import json, os
 import numpy as np, pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(os.path.dirname(HERE), "데이터")
+DATA = os.path.join(os.path.dirname(HERE), "data")
+if not os.path.isfile(os.path.join(DATA, "auction_reuse_0819.csv")):   # the author's working copy keeps the files under another folder name
+    DATA = os.path.join(os.path.dirname(HERE), "\ub370\uc774\ud130")
 OUT = os.path.join(HERE, "out")
 
 def ols(y, X, names):

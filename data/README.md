@@ -1,6 +1,6 @@
 # Data
 
-No data file is distributed in this repository. To rerun `분석/regress.py` and the Monte Carlo part of `분석/rev1/rev1_tables.py`,
+No data file is distributed in this repository. To rerun `analysis/regress.py` and the Monte Carlo part of `analysis/rev1/rev1_tables.py`,
 place the following three files in this folder (see `../README.md`).
 
 | File | Content | Source |

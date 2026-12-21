@@ -86,8 +86,10 @@ R["be_line"] = dict(intercept=inter, slope=1 / (1 + C["theta"]), intercept_by_mo
 # ---- Monte Carlo analysis (common lithium factor) ------------------------------------------------
 def lithium():
     """Lithium carbonate price (USD/kg) of the month of each of the 445 awards, reuse channel first.
-    Needs 데이터/lithium_komis_monthly.csv (KOMIS monthly averages) and the two auction files; neither is redistributed."""
-    D = os.path.join(HERE, "..", "..", "데이터")
+    Needs data/lithium_komis_monthly.csv (KOMIS monthly averages) and the two auction files; neither is redistributed."""
+    D = os.path.join(HERE, "..", "..", "data")
+    if not os.path.isfile(os.path.join(D, "lithium_komis_monthly.csv")):   # the author's working copy keeps the files under another folder name
+        D = os.path.join(HERE, "..", "..", "\ub370\uc774\ud130")
     K = {r["month"]: float(r["lithium_carbonate_usd_per_kg"]) for r in csv.DictReader(open(os.path.join(D, "lithium_komis_monthly.csv"), encoding="utf-8"))}
     v = []
     for fn in ("auction_reuse_0819.csv", "auction_recycle_0819.csv"):
